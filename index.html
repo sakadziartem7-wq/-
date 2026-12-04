@@ -930,7 +930,7 @@
           <span class="chk"></span>
           <div class="t">
             Блочная модель
-            <div class="hint">margin, padding, border, box-sizing</div>
+            <div class="hint">width, height, min/max, margin, padding, border, border-radius, box-sizing</div>
           </div>
           <a class="learn" href="#css1">Изучить →</a>
         </div>
@@ -1069,27 +1069,118 @@ li:nth-child(odd) { background: #eee; }</pre>
         <a class="back" href="#css">← CSS</a>
         <h1>Блочная модель</h1>
         <p class="sub">CSS · пункт 2 из 12</p>
+
         <div class="step">
           <div class="num">1</div>
           <div class="sb">
             <h3>Из чего состоит блок</h3>
-            <p>У каждого элемента есть четыре слоя: content (содержимое), padding (внутренний отступ), border (рамка) и margin (внешний отступ). Всё это считается в итоговой ширине и высоте.</p>
+            <p>У каждого элемента есть четыре слоя, от центра наружу: content (содержимое: текст, картинка), padding (внутренний отступ от содержимого до рамки), border (рамка) и margin (внешний отступ до соседей). Размеры content задают width и height. Padding и border входят в видимый размер блока, margin — нет: он только отодвигает блок от других.</p>
           </div>
         </div>
         <div class="step">
           <div class="num">2</div>
           <div class="sb">
-            <h3>box-sizing</h3>
-            <p>По умолчанию width задаёт только ширину содержимого, а padding и border добавляются сверху, и блок получается шире. border-box включает их в width. Поэтому первое правило почти любого проекта такое:</p>
-            <pre>* { box-sizing: border-box; }</pre>
+            <h3>width и height — размеры содержимого</h3>
+            <p>width — ширина, height — высота. По умолчанию (box-sizing: content-box) они задают только размер content, а padding и border прибавляются сверху. Если не задавать width, блочный элемент (div, p, section) растягивается на всю ширину родителя. Если не задавать height, высота равна высоте содержимого — блок сам растёт вместе с текстом. Значения бывают в px (фиксированно), в % (от размера родителя) и auto (решает браузер). Строчные элементы (span, a, strong) width и height игнорируют.</p>
+            <pre>.card {
+  width: 300px;   /* фиксированная ширина */
+  height: auto;   /* по содержимому, это значение по умолчанию */
+}</pre>
           </div>
         </div>
         <div class="step">
           <div class="num">3</div>
           <div class="sb">
-            <h3>margin и padding</h3>
-            <p>Короткая запись: одно значение — со всех сторон, два — вертикаль и горизонталь, четыре — по часовой стрелке от верха. margin: 0 auto центрирует блок с заданной шириной. Вертикальные margin соседних блоков схлопываются в больший из двух.</p>
-            <pre>.box { width: 600px; margin: 0 auto; padding: 10px 20px; }</pre>
+            <h3>min-width и max-width — границы ширины</h3>
+            <p>Это не размер, а допустимый коридор. min-width — блок не может стать уже этого значения. max-width — блок не может стать шире. Самый частый приём: width: 100% вместе с max-width. На узком экране блок занимает всю ширину, а на широком перестаёт расти и остаётся читаемым. Если width и max-width спорят, побеждает max-width (width: 600px и max-width: 400px дадут 400px). Если спорят min-width и max-width, побеждает min-width.</p>
+            <pre>.container {
+  width: 100%;
+  max-width: 1200px;  /* шире 1200px не станет */
+  min-width: 320px;   /* уже 320px не станет */
+  margin: 0 auto;
+}</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <div class="sb">
+            <h3>min-height и max-height — границы высоты</h3>
+            <p>Работают так же, но по вертикали. min-height — блок не ниже этого значения, но если содержимого больше, он вырастет. Поэтому для секций почти всегда нужен именно min-height, а не height. max-height — блок не выше этого значения. Если содержимое не помещается, оно вылезает за границы, пока не задан overflow: auto (появится прокрутка) или overflow: hidden (лишнее скроется).</p>
+            <pre>.hero {
+  min-height: 400px;  /* минимум 400px, больше — по содержимому */
+}
+.list {
+  max-height: 200px;  /* выше 200px не станет */
+  overflow: auto;     /* лишнее прокручивается */
+}</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">5</div>
+          <div class="sb">
+            <h3>Чем height отличается от min-height и max-height</h3>
+            <p>height: 200px — жёсткая высота: текст не поместится и вылезет наружу. min-height: 200px — «не меньше 200px, но можно больше»: блок подстроится под содержимое. max-height: 200px — «не больше 200px, но можно меньше»: короткое содержимое оставит блок маленьким. Для ширины то же самое: width — точный размер, min-width — нижняя граница, max-width — верхняя. Если нужна и граница, и гибкость, используй min/max, а не жёсткие width и height.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">6</div>
+          <div class="sb">
+            <h3>padding — внутренний отступ</h3>
+            <p>Расстояние между содержимым и рамкой. Фон блока заливает и padding тоже. Отрицательным не бывает. Запись: одно значение — со всех сторон, два — вертикаль и горизонталь, три — верх, горизонталь, низ, четыре — по часовой стрелке от верха (верх, право, низ, лево). Можно задавать отдельно: padding-top, padding-right, padding-bottom, padding-left.</p>
+            <pre>.box {
+  padding: 10px;                /* со всех сторон */
+  padding: 10px 20px;           /* верх и низ 10px, лево и право 20px */
+  padding: 10px 20px 30px 40px; /* верх, право, низ, лево */
+}</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">7</div>
+          <div class="sb">
+            <h3>border — рамка</h3>
+            <p>Рамка между padding и margin. Она занимает место: ширина рамки прибавляется к размеру блока (при content-box). Короткая запись из трёх частей: толщина, стиль, цвет. Стиль обязателен: без него рамка не появится. Основные стили: solid (сплошная), dashed (пунктир), dotted (точки), none (нет рамки). Можно задать отдельную сторону: border-top, border-right, border-bottom, border-left. Частая проверка вёрстки: временная рамка 1px solid red показывает реальные границы блока.</p>
+            <pre>.box {
+  border: 2px solid #333;         /* толщина, стиль, цвет */
+  border-bottom: 1px dashed #999; /* только нижняя сторона */
+  border: none;                   /* убрать рамку */
+}</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">8</div>
+          <div class="sb">
+            <h3>border-radius — скругление углов</h3>
+            <p>Скругляет углы блока вместе с его фоном и рамкой. Значение — радиус в px или %. Одно значение — все четыре угла, два — первый и третий угол / второй и четвёртый, четыре — по часовой стрелке начиная с левого верхнего. Чтобы сделать круг, возьми квадратный блок и поставь border-radius: 50%. Кнопка-«таблетка» получается при очень большом радиусе, например 999px. Если внутри лежит картинка, которая вылезает за скруглённые углы, добавь родителю overflow: hidden.</p>
+            <pre>.btn   { border-radius: 8px; }
+.round { width: 100px; height: 100px; border-radius: 50%; } /* круг */
+.pill  { border-radius: 999px; }
+.tab   { border-radius: 12px 12px 0 0; } /* скруглён только верх */</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">9</div>
+          <div class="sb">
+            <h3>margin — внешний отступ</h3>
+            <p>Расстояние от блока до соседей. Записывается так же, как padding. Фон не заливает margin, рамки у него нет. margin: 0 auto центрирует блок по горизонтали, но только если у блока задана ширина (width или max-width). Вертикальные margin соседних блоков схлопываются: между блоками с margin-bottom: 30px и margin-top: 20px будет 30px, а не 50px. Margin может быть отрицательным, тогда блок притягивается к соседу или наезжает на него.</p>
+            <pre>.box { width: 600px; margin: 0 auto; }  /* по центру */</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">10</div>
+          <div class="sb">
+            <h3>box-sizing — как считается ширина</h3>
+            <p>По умолчанию (content-box) width и height задают только content. Блок width: 300px, padding: 20px, border: 5px в итоге займёт по ширине 300 + 20 + 20 + 5 + 5 = 350px. С box-sizing: border-box width включает padding и border: блок останется 300px, а content сожмётся до 250px. Так размеры предсказуемы, поэтому первое правило почти любого проекта:</p>
+            <pre>* { box-sizing: border-box; }
+
+/* content-box: 300 + 2*20 + 2*5 = 350px по ширине */
+/* border-box:  всего 300px, content = 250px */</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">11</div>
+          <div class="sb">
+            <h3>Практика</h3>
+            <p>Сделай карточку: width: 100%, max-width: 320px, padding: 20px, border: 1px solid #ccc, border-radius: 12px, margin: 0 auto. Включи box-sizing: border-box и проверь в DevTools (вкладка Elements → Computed): там нарисована схема блочной модели с размерами content, padding, border и margin. Затем замени max-width на width и посмотри на узком окне, чем они отличаются.</p>
           </div>
         </div>
         <button class="mark" data-mark="css1">Отметить как освоенное</button>
@@ -5756,7 +5847,7 @@ a{Ссылка}</pre>
         <div class="step">
           <div class="sb">
             <h3>Блочная модель</h3>
-            <p>Каждый элемент — коробка: content, padding, border, margin. <a href="#css1">Подробнее →</a></p>
+            <p>Каждый элемент — коробка: content (width, height), padding, border (и border-radius), margin. <a href="#css1">Подробнее →</a></p>
           </div>
         </div>
         <div class="step">
